@@ -38,6 +38,15 @@ make run
 
 Then open [http://localhost:8080](http://localhost:8080) in your browser.
 
+## Configuration
+
+Settings are read from environment variables, or from a `.env` file in the repo root (copy `.env.example` to get started). Real environment variables take precedence over `.env`.
+
+| Variable    | Default   | Description |
+|-------------|-----------|-------------|
+| `MEDIA_DIR` | `./media` | Root folder of the album (the folder containing the year folders). Absolute path, or relative to the repo root; `~` is expanded. |
+| `WRITE_KEY` | *(empty)* | Enables rotate/delete. Empty means read-only. |
+
 ## Adding media
 
 Organise files in a two-level hierarchy: year folders at the top, named album folders inside each year:
