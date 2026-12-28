@@ -3,6 +3,11 @@
   @keyframes rot-spin { to { transform: rotate(360deg); } }
   .card-actions { display: flex; justify-content: center; gap: 0.25rem; margin-top: 0.5rem; }
   .card-actions .button { padding-left: 0.6rem; padding-right: 0.6rem; } /* fits three across on 160px cards */
+  .copy-name { flex: none; display: inline-flex; padding: 0.25rem; border: 0; background: none; color: inherit; cursor: pointer; opacity: 0.7; vertical-align: middle; }
+  .copy-name:hover, .copy-name:focus-visible { opacity: 1; }
+  .copy-name svg { width: 16px; height: 16px; fill: currentColor; }
+  .copy-name .icon-done, .copy-name.is-copied .icon-copy { display: none; }
+  .copy-name.is-copied .icon-done { display: inline; color: #48c78e; }
 </style>
 <nav class="breadcrumb mb-4" aria-label="breadcrumbs">
   <ul>
@@ -49,7 +54,11 @@
         </figure>
       </div>
       <div class="card-content p-2">
-        <p class="is-size-7 has-text-grey has-text-centered" title="{{ $f.Name }}" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $f.Name }}</p>
+        <div class="is-size-7 has-text-grey" style="display: flex; align-items: center; justify-content: center;">
+          <span title="{{ $f.Name }}" style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $f.Name }}</span>
+          <button class="copy-name" type="button" title="Copy filename" aria-label="Copy filename"
+                  onclick="copyName(this, lbItems[{{ $i }}].name)">{{ template "copy-icons" }}</button>
+        </div>
         {{ if $.WriteMode }}
         <div class="card-actions">
           {{ if eq $f.Type "image" }}
@@ -106,6 +115,8 @@
     <p class="has-text-white is-size-7 mt-1"
        style="max-width: 80vw; text-align: center; word-break: break-all;">
       <span id="lb-counter"></span> <span id="lb-caption"></span>
+      <button class="copy-name" type="button" title="Copy filename" aria-label="Copy filename"
+              onclick="copyName(this, lbItems[lbCurrent].name)">{{ template "copy-icons" }}</button>
     </p>
   </div>
 
@@ -235,6 +246,26 @@ function lbRender() {
   lbScheduleNext();
 }
 
+async function copyName(btn, name) {
+  try {
+    await navigator.clipboard.writeText(name);
+  } catch (e) {
+    // The clipboard API is missing on plain http (except localhost), e.g. when browsing over the LAN.
+    const ta = document.createElement("textarea");
+    ta.value = name;
+    ta.style.cssText = "position: fixed; top: 0; opacity: 0;";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    btn.focus();
+    if (!ok) return;
+  }
+  btn.classList.add("is-copied");
+  clearTimeout(btn.copiedTimer);
+  btn.copiedTimer = setTimeout(() => btn.classList.remove("is-copied"), 1200);
+}
+
 document.addEventListener("keydown", e => {
   if (!document.getElementById("lightbox").classList.contains("is-active")) return;
   if (e.target.id === "lb-seconds" && e.key !== "Escape") return;
@@ -271,3 +302,8 @@ document.addEventListener("htmx:sendError", e => {
 });
 </script>
 {{ end }}
+
+{{ define "copy-icons" -}}
+<svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+<svg class="icon-done" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>
+{{- end }}
