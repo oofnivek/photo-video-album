@@ -38,6 +38,7 @@ func main() {
 	mux.HandleFunc("GET /thumb/{year}/{album}/{file}", h.Thumb)
 	mux.HandleFunc("POST /rotate/{year}/{album}/{file}", h.Rotate)
 	mux.HandleFunc("POST /delete/{year}/{album}/{file}", h.Delete)
+	mux.HandleFunc("POST /exit-write-mode/{year}/{name}", h.ExitWriteMode)
 	mux.Handle("GET /media/", http.StripPrefix("/media/", http.FileServer(http.Dir(mediaDir))))
 
 	addr := ":8080"

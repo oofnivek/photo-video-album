@@ -116,15 +116,26 @@ func (h *Handler) maybeSetWriteCookie(w http.ResponseWriter, r *http.Request) {
 		})
 	} else {
 		// Wrong key — clear the cookie to exit write mode.
-		http.SetCookie(w, &http.Cookie{
-			Name:     "write_access",
-			Value:    "",
-			Path:     "/",
-			MaxAge:   -1,
-			HttpOnly: true,
-			SameSite: http.SameSiteStrictMode,
-		})
+		clearWriteCookie(w)
 	}
+}
+
+func clearWriteCookie(w http.ResponseWriter) {
+	http.SetCookie(w, &http.Cookie{
+		Name:     "write_access",
+		Value:    "",
+		Path:     "/",
+		MaxAge:   -1,
+		HttpOnly: true,
+		SameSite: http.SameSiteStrictMode,
+	})
+}
+
+// ExitWriteMode clears the write cookie and returns to the album, without any
+// ?key= param that would turn write mode straight back on.
+func (h *Handler) ExitWriteMode(w http.ResponseWriter, r *http.Request) {
+	clearWriteCookie(w)
+	http.Redirect(w, r, "/album/"+url.PathEscape(r.PathValue("year"))+"/"+url.PathEscape(r.PathValue("name")), http.StatusSeeOther)
 }
 
 // Index lists all year-level directories under media/.
@@ -229,6 +240,7 @@ func (h *Handler) Album(w http.ResponseWriter, r *http.Request) {
 		"Year":      year,
 		"URLYear":   url.PathEscape(year),
 		"AlbumName": name,
+		"ExitURL":   "/exit-write-mode/" + url.PathEscape(year) + "/" + url.PathEscape(name),
 		"Files":     files,
 		"WriteMode": h.isWriteMode(r),
 	})

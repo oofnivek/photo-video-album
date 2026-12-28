@@ -13,8 +13,11 @@
 </nav>
 
 {{ if .WriteMode }}
-<div class="notification is-warning is-light py-2 px-4 mb-4" style="font-size: 0.85rem;">
-  &#9998; Write mode active — rotate and delete buttons are visible.
+<div class="notification is-warning is-light py-2 px-4 mb-4" style="font-size: 0.85rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
+  <span>&#9998; Write mode active — rotate and delete buttons are visible.</span>
+  <form method="post" action="{{ .ExitURL }}">
+    <button class="button is-small is-warning" type="submit">Exit</button>
+  </form>
 </div>
 {{ end }}
 

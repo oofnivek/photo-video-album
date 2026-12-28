@@ -141,6 +141,8 @@ While write mode is active:
 - Clicking a button rotates the actual file on disk 90° and refreshes the thumbnail in place — no page reload needed
 - Videos do not have rotate buttons
 
+To leave write mode, click **Exit** in the yellow banner on any album page. Removing `?key=` from the address bar is not enough, because the session cookie keeps write mode on.
+
 Write mode is disabled entirely when `WRITE_KEY` is not set.
 
 ## Thumbnail cache
