@@ -6,6 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Photo &amp; Video Album</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.2/css/bulma.min.css">
+  <style>
+    /* Bulma makes breadcrumbs unselectable; allow copying the current page's name */
+    .breadcrumb li.is-active a { pointer-events: auto; cursor: text; -webkit-user-select: text; user-select: text; }
+  </style>
   <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
 </head>
 <body>
